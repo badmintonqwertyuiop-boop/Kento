@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- 歷史紀錄將永遠顯示此標題 -->
+    <title>三國演義</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        /* 基礎變數與夜間模式 */
+        :root { --bg: #fcfaf2; --text: #2c3e50; --border: #8b0000; --nav-bg: #fff; --iframe-bg: #fff; }
+        .dark-mode { --bg: #1a1a1a; --text: #d1d1d1; --border: #ff4d4f; --nav-bg: #2a2a2a; --iframe-bg: #000; }
+
+        body { font-family: 'Noto Sans HK', sans-serif; margin: 0; background: var(--bg); color: var(--text); overflow: hidden; transition: 0.3s; }
+        .page { display: none; width: 100vw; height: 100vh; }
+        .active { display: block; }
+        
+        /* 閱讀器樣式 */
+        #home-page { overflow-y: auto; padding: 20px; box-sizing: border-box; }
+        .reader-tools { position: fixed; top: 15px; right: 15px; display: flex; gap: 8px; z-index: 100; }
+        .tool-btn { padding: 6px 12px; font-size: 12px; background: var(--nav-bg); border: 1px solid #ccc; border-radius: 6px; color: var(--text); cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+        .article { max-width: 750px; margin: 60px auto; padding: 25px; line-height: 2.3; }
+        .article h1 { text-align: center; font-size: 28px; }
+        .chapter-head { border-bottom: 2px solid var(--border); margin-top: 40px; padding-bottom: 10px; text-align: center; color: var(--border); }
+        
+        /* 隱藏入口：點擊「桃園」二字 */
+        #secret-trigger { cursor: text; color: inherit; font-weight: inherit; }
+
+        /* 專注平台頂部 */
+        .platform-header { padding: 12px; border-bottom: 1px dashed #999; background: var(--nav-bg); }
+        .nav-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+        .platform-btn { padding: 6px 15px; border: 1px solid #bbb; border-radius: 20px; background: #fff; color: #333; cursor: pointer; font-size: 13px; font-weight: 500; }
+        .btn-red { border-color: #ff4d4f !important; color: #ff4d4f; font-weight: bold; }
+        .timer { font-family: monospace; font-size: 22px; font-weight: bold; margin: 0 10px; color: #ff4d4f; }
+        
+        .address-bar { display: flex; gap: 8px; padding: 8px; background: rgba(0,0,0,0.05); }
+        .address-bar input { flex: 1; padding: 8px 15px; border: 1px solid #ccc; border-radius: 25px; outline: none; }
+
+        /* 網頁容器 */
+        .content-view { width: 100%; height: calc(100vh - 165px); background: var(--iframe-bg); }
+        iframe { width: 100%; height: 100%; border: none; }
+    </style>
+</head>
+<body>
+
+    <!-- 頁面一：三國演義電子書 (隱藏入口在此) -->
+    <div id="home-page" class="page active">
+        <div class="reader-tools">
+            <button class="tool-btn" onclick="toggleDarkMode()">🌙 夜間</button>
+            <button class="tool-btn" onclick="changeFontSize(2)">A+</button>
+            <button class="tool-btn" onclick="changeFontSize(-2)">A-</button>
+        </div>
+
+        <div class="article" id="text-area" style="font-size: 18px;">
+            <h1>三國演義</h1>
+            
+            <div class="chapter-head">
+                <h2>第一回</h2>
+                <!-- 隱藏點：點擊「桃園」二字 -->
+                <p>宴<span id="secret-trigger" onclick="checkSecret()">桃園</span>豪傑三結義 斬黃巾英雄首立功</p>
+            </div>
+            <p>話說天下大勢，分久必合，合久必分。周末七國分爭，併入於秦。及秦滅之後，楚、漢分爭，又併入於漢。漢朝自高祖斬白蛇而起義，一統天下，後來光武中興，傳至獻帝，遂分為三國。</p>
+
+            <div class="chapter-head"><h2>第二回</h2><p>張翼德怒鞭督郵 何國舅謀誅宦豎</p></div>
+            <p>且說董卓字仲穎，隴西臨洮人也，官拜河東太守，自來甚是驕傲。當日平原縣令劉備、關羽、張飛三人救了董卓，卓問三人現居何職。備曰：「無職。」卓甚輕之...</p>
+
+            <div class="chapter-head"><h2>第三回</h2><p>議溫明董卓叱丁原 饋金珠李肅說呂布</p></div>
+            <p>當下董卓欲殺袁紹，李儒止之曰：「事未可定，不可妄殺。」袁紹手提寶劍，辭別百官而出，掛印於東門，奔冀州去了...</p>
+
+            <div class="chapter-head"><h2>第四回</h2><p>廢漢帝陳留踐位 謀董賊孟德獻刀</p></div>
+            <p>卻說袁紹感憤，自思：「吾不殺董卓，死不瞑目！」遂與曹操商議。操曰：「卓賊權傾朝野，操願親往刺之，以謝天下。」卓正坐於床上，操趨步而入...</p>
+
+            <div class="chapter-head"><h2>第五回</h2><p>發矯詔諸鎮應曹公 破關兵三英戰呂布</p></div>
+            <p>曹操逃回陳留，散家財，合義兵，發矯詔於天下。各路諸侯聞風而起，共計十七路，會集滎陽。公孫瓚引兵經平原縣，劉、關、張三人引兵相隨，一同投大將軍袁紹而去。</p>
+        </div>
+    </div>
+
+    <!-- 頁面二：隱藏專注平台 -->
+    <div id="platform-page" class="page">
+        <div class="platform-header">
+            <div class="nav-row">
+                <button class="platform-btn" onclick="backToReader()">← 返回閱讀</button>
+                <button class="platform-btn" onclick="startT()">開始計時</button>
+                <span class="timer" id="t">0:00</span>
+                <button class="platform-btn btn-red" onclick="go('https://poki.com')">Poki遊戲</button>
+                <button class="platform-btn btn-red" onclick="go('https://crazygames.com')">CrazyGames</button>
+            </div>
+            <div class="nav-row">
+                <button class="platform-btn" onclick="go('https://baidu.com')">百度</button>
+                <button class="platform-btn btn-red" onclick="go('https://doubao.com')">豆包 AI</button>
+                <!-- B站與抖音使用代理與直連雙方案 -->
+                <button class="platform-btn btn-red" onclick="proxyGo('https://bilibili.com')">B站(代理)</button>
+                <button class="platform-btn btn-red" onclick="proxyGo('https://douyin.com')">抖音(代理)</button>
+                <button class="platform-btn btn-red" onclick="go('https://startpage.com')">Google</button>
+                <button class="platform-btn btn-red" onclick="go('https://wikipedia.org')">維基</button>
+            </div>
+        </div>
+        <div class="address-bar">
+            <input type="text" id="url-input" placeholder="輸入網址 http://">
+            <button class="platform-btn" onclick="manualGo()">前往</button>
+        </div>
+        <div class="content-view">
+            <!-- Sandbox 移除 allow-popups 確保絕不跳出 -->
+            <iframe id="f" src="https://doubao.com" 
+                sandbox="allow-forms allow-scripts allow-same-origin allow-storage-access-by-user-activation" 
+                allow="autoplay; clipboard-write; encrypted-media">
+            </iframe>
+        </div>
+    </div>
+
+    <script>
+        // --- 電子書功能 ---
+        function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+        function changeFontSize(delta) {
+            let el = document.getElementById('text-area');
+            let cur = parseInt(window.getComputedStyle(el).fontSize);
+            el.style.fontSize = (cur + delta) + "px";
+        }
+
+        // --- 隱藏入口功能 (密碼: 123) ---
+        function checkSecret() {
+            let pw = prompt("請輸入閱讀驗證碼以開啟導讀模式：");
+            if (pw === "123") {
+                show('platform-page');
+            }
+        }
+
+        // --- 平台控制 ---
+        function show(id){ 
+            document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); 
+            document.getElementById(id).classList.add('active');
+            document.title = "三國演義"; // 強制瀏覽紀錄標題
+        }
+
+        function backToReader() { show('home-page'); }
+
+        function go(u){ 
+            document.getElementById('f').src = u; 
+            document.getElementById('url-input').value = u;
+        }
+
+        function proxyGo(u){ 
+            let pUrl = "https://croxyproxy.com" + encodeURIComponent(u);
+            go(pUrl);
+        }
+
+        function manualGo(){
+            let v = document.getElementById('url-input').value;
+            if(v && !v.startsWith('http')) v = 'https://' + v;
+            go(v);
+        }
+
+        // --- 計時器 ---
+        let sec = 0, tid;
+        function startT(){ 
+            clearInterval(tid); 
+            tid = setInterval(() => {
+                sec++; 
+                let m = Math.floor(sec/60), s = sec%60; 
+                document.getElementById('t').innerText = `${m}:${s < 10 ? '0' + s : s}`;
+                document.title = "三國演義"; // 確保計時中標題不變
+            }, 1000); 
+        }
+
+        // 初始設定
+        document.title = "三國演義";
+    </script>
+</body>
+</html>
